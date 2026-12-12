@@ -6,6 +6,10 @@
   ./day2 {{test}}
   rm day2
 
+@day3 test="":
+  julia days/day3.jl {{test}}
+
 @fmt:
   black -q days/*.py
   xcrun clang-format -i days/*.c
+  julia -e 'using JuliaFormatter; format("days")'
