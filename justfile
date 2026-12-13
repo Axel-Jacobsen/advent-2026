@@ -7,7 +7,7 @@
   rm day2
 
 @day3 test="":
-  julia days/day3.jl {{test}}
+  julia -t 16 days/day3.jl {{test}}
 
 @fmt:
   black -q days/*.py

@@ -13,10 +13,7 @@ test_input = """
 """
 
 function string_input_to_matrix(s::String)::Matrix{UInt8}
-    s |>
-    split |>
-    lines -> stack(lines, dims=1) |>
-             mat -> UInt8.(mat .== '#')
+    s |> split |> lines -> stack(lines, dims = 1) |> mat -> UInt8.(mat .== '#')
 end
 
 function get_test_input()::Matrix{UInt8}
@@ -52,9 +49,9 @@ end
 
 function rotated_corner_matricies(n)::Vector{Matrix{UInt8}}
     tops = map(x -> (1, x), 1:n-1)
-    bottoms = map(x -> (n, n-x+1), 1:n-1)
+    bottoms = map(x -> (n, n - x + 1), 1:n-1)
     rights = map(x -> (x, n), 1:n-1)
-    lefts = map(x -> (n-x+1, 1), 1:n-1)
+    lefts = map(x -> (n - x + 1, 1), 1:n-1)
 
     map(zip(tops, rights, bottoms, lefts)) do idxs
         m = zeros(UInt8, n, n)
@@ -67,13 +64,34 @@ function rotated_corner_matricies_range(n)::Vector{Matrix{UInt8}}
     map(rotated_corner_matricies, 2:n) |> s -> reduce(vcat, s)
 end
 
-# very slow
+function even_partition(arr::Vector{T}, n::Integer) where {T}
+    chunks = [T[] for _ = 1:n]
+    for (i, el) in enumerate(arr)
+        push!(chunks[mod1(i, n)], el)
+    end
+    chunks
+end
+
 function day2(input::Matrix{UInt8})
     n = size(input, 1)
-    mapreduce(+, rotated_corner_matricies_range(n)) do cm
-        result = conv(cm, input)
-        count(result .== 4)
+    mats = rotated_corner_matricies_range(n)
+    # partition evenly, since rotated_corner_matricies_range
+    # returns increasingly large matricies. Don't want one
+    # thread doing all the heavy work.
+    chunks = even_partition(mats, cld(length(mats), Threads.nthreads()))
+
+    tasks = map(chunks) do chunk
+        Threads.@spawn begin
+            mapreduce(+, chunk) do cm
+                result = conv(cm, input)
+                f = count(result .== 4)
+                f
+            end
+        end
     end
+
+    chunk_sums = fetch.(tasks)
+    sum(chunk_sums)
 end
 
 input = if isempty(ARGS)
