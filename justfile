@@ -9,7 +9,11 @@
 @day3 test="":
   julia -t 16 days/day3.jl {{test}}
 
+@day4 test="":
+  fennel days/day4.fnl {{test}}
+
 @fmt:
   black -q days/*.py
   xcrun clang-format -i days/*.c
   julia -e 'using JuliaFormatter; format("days")'
+  fnlfmt --fix days/*.fnl
