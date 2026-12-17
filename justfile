@@ -12,8 +12,12 @@
 @day4 test="":
   fennel days/day4.fnl {{test}}
 
+@day5 test="":
+  ocaml days/day5.ml {{test}}
+
 @fmt:
   black -q days/*.py
   xcrun clang-format -i days/*.c
   julia -e 'using JuliaFormatter; format("days")'
   fnlfmt --fix days/*.fnl
+  opam exec --switch=default -- ocamlformat -i --enable-outside-detected-project days/*.ml
