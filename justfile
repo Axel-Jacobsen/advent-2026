@@ -16,7 +16,7 @@
   ocaml days/day5.ml {{test}}
 
 @day6 test="":
-  go run days/day6.go {{test}}
+  cd days/day6 && gleam run --no-print-progress -- {{test}}
 
 @fmt:
   black -q days/*.py
@@ -24,4 +24,4 @@
   julia -e 'using JuliaFormatter; format("days")'
   fnlfmt --fix days/*.fnl
   opam exec --switch=default -- ocamlformat -i --enable-outside-detected-project days/*.ml
-  gofmt -w days/*.go
+  cd days/day6 && gleam format
