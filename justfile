@@ -15,9 +15,13 @@
 @day5 test="":
   ocaml days/day5.ml {{test}}
 
+@day6 test="":
+  go run days/day6.go {{test}}
+
 @fmt:
   black -q days/*.py
   xcrun clang-format -i days/*.c
   julia -e 'using JuliaFormatter; format("days")'
   fnlfmt --fix days/*.fnl
   opam exec --switch=default -- ocamlformat -i --enable-outside-detected-project days/*.ml
+  gofmt -w days/*.go
